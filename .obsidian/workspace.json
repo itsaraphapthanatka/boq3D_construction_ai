@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "wiki/adr/ADR-001-Clean-Architecture-DDD.md",
+                "file": "DEPLOY.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "ADR-001-Clean-Architecture-DDD"
+              "title": "DEPLOY"
             }
           }
         ]
@@ -185,6 +185,15 @@
   },
   "active": "cf3fae46f7422b4d",
   "lastOpenFiles": [
+    "wiki/adr/ADR-005-Async-Processing-Arq-Redis.md",
+    "wiki/adr/ADR-002-FastAPI-Backend.md",
+    "wiki/architecture/Security Architecture.md",
+    "wiki/api/API Specification.md",
+    "wiki/database/Database Schema.md",
+    "wiki/adr/ADR-003-PostgreSQL-Database.md",
+    "wiki/architecture/Requirements - IFC to BOQ Takeoff.md",
+    "wiki/architecture/System Architecture.md",
+    "wiki/adr/ADR-001-Clean-Architecture-DDD.md",
     "DEPLOY.md",
     "deploy/nginx.boq3d.conf.example",
     "deploy/deploy.sh",
@@ -222,15 +231,6 @@
     "wiki/adr/ADR-030-Earned-Value.md",
     "wiki/concepts/AI Vision QC.md",
     "wiki/concepts/RAG.md",
-    "wiki/concepts/AI Agents.md",
-    "wiki/concepts/Digital Twin.md",
-    "wiki/adr/ADR-029-Portfolio-Dashboard.md",
-    "wiki/adr/ADR-028-Subcontract-Progress-Claims.md",
-    "wiki/adr/ADR-027-AP-Payments.md",
-    "wiki/adr/ADR-019-Procurement-Model.md",
-    "wiki/adr/ADR-020-Inventory-Model.md",
-    "wiki/adr/ADR-022-AI-Agent-Workforce.md",
-    "wiki/adr/ADR-026-Material-Issue-To-Cost.md",
     "Untitled.canvas"
   ]
 }

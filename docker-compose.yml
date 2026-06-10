@@ -61,6 +61,8 @@ services:
 
   postgres:
     image: postgres:16-alpine
+    ports:
+      - "127.0.0.1:5544:5432"
     environment:
       POSTGRES_USER: boq
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-in-env}
