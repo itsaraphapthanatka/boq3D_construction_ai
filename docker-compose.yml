@@ -1,0 +1,117 @@
+name: boq-platform
+
+# Self-hosted, single-instance topology for Milestone 1 (IFC → Quantity Takeoff → BOQ).
+# See wiki/architecture/Deployment Architecture.md.
+# The api container runs migrations then serves; the worker runs the Arq parse pipeline.
+
+services:
+  api:
+    build: ./backend
+    environment:
+      BOQ_ENVIRONMENT: production
+      BOQ_LOG_JSON: "true"
+      BOQ_DATABASE_URL: postgresql+asyncpg://boq:${POSTGRES_PASSWORD:-change-me-in-env}@postgres:5432/boq
+      BOQ_REDIS_URL: redis://redis:6379/0
+      BOQ_QDRANT_URL: http://qdrant:6333
+      BOQ_JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in your .env}
+      BOQ_STORAGE_LOCAL_PATH: /data/ifc-storage
+      BOQ_BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOQ_BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      # LLM assistant (M7.2) — key supplied via .env; assistant degrades gracefully if unset.
+      # Provider is OpenAI by default (also supports gemini); override any of these in .env.
+      BOQ_LLM_API_KEY: ${BOQ_LLM_API_KEY:-}
+      BOQ_LLM_MODEL: ${BOQ_LLM_MODEL:-gpt-4o-mini}
+      BOQ_LLM_PROVIDER: ${BOQ_LLM_PROVIDER:-openai}
+    volumes:
+      - ifc-storage:/data/ifc-storage
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    restart: unless-stopped
+
+  worker:
+    build: ./backend
+    # Override the migrate-then-serve entrypoint; the worker only runs the Arq parse pipeline.
+    entrypoint: ["arq", "boq.infrastructure.tasks.worker.WorkerSettings"]
+    # The image HEALTHCHECK probes HTTP :8000 (the API); the worker has no HTTP server, so the
+    # inherited probe can never pass. Disable it — worker liveness is the restart policy + logs.
+    healthcheck:
+      disable: true
+    environment:
+      BOQ_ENVIRONMENT: production
+      BOQ_LOG_JSON: "true"
+      BOQ_DATABASE_URL: postgresql+asyncpg://boq:${POSTGRES_PASSWORD:-change-me-in-env}@postgres:5432/boq
+      BOQ_REDIS_URL: redis://redis:6379/0
+      BOQ_JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in your .env}
+      BOQ_STORAGE_LOCAL_PATH: /data/ifc-storage
+    volumes:
+      - ifc-storage:/data/ifc-storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: boq
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-in-env}
+      POSTGRES_DB: boq
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U boq -d boq"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "60", "1", "--appendonly", "no"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:latest   # pin to a validated version for production
+    volumes:
+      - qdrant-data:/qdrant/storage
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    # Nginx serves the built SPA and reverse-proxies /api -> api:8000 (same-origin, no CORS).
+    # Single entrypoint for the web UI — open http://localhost:8080.
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    healthcheck:
+      # 127.0.0.1, not localhost: Alpine prefers IPv6 ::1 but nginx listens on IPv4 :80 only.
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # A TLS-terminating reverse-proxy (Traefik/Caddy) in front of `frontend` is a future addition.
+
+volumes:
+  postgres-data:
+  redis-data:
+  qdrant-data:
+  ifc-storage:

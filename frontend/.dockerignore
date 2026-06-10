@@ -1,0 +1,14 @@
+# Keep the build context small and deterministic — deps come from `npm ci`, not the host.
+node_modules
+dist
+.vite
+coverage
+
+# Never bake local env into the image (would override same-origin /api with a fixed origin).
+.env
+.env.*
+
+# Editor / OS noise
+.DS_Store
+*.log
+npm-debug.log*

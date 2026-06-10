@@ -1,0 +1,101 @@
+// i18n messages for the inventory page (filled per-page). English is the source/fallback.
+export const messages: { en: Record<string, string>; th: Record<string, string> } = {
+  en: {
+    "inv.title": "Inventory",
+    "inv.subtitle": "Stock on hand and moving-average valuation, derived from the stock-move ledger.",
+
+    "inv.item": "Item",
+    "inv.warehouse": "Warehouse",
+    "inv.selectItem": "Select item…",
+    "inv.select": "Select…",
+    "inv.from": "From",
+    "inv.to": "To",
+    "inv.unitCost": "Unit cost",
+    "inv.kind": "Kind",
+    "inv.kind.receipt": "Receipt",
+    "inv.kind.issue": "Issue",
+    "inv.kind.adjustment": "Adjustment",
+
+    "inv.stock.title": "Stock on hand",
+    "inv.onHand": "On hand",
+    "inv.avgCost": "Avg cost",
+    "inv.value": "Value",
+    "inv.totalValue": "Total inventory value",
+    "inv.stock.empty": "No stock yet — record a receipt below.",
+
+    "inv.move.title": "Record stock move",
+    "inv.recordMove": "Record move",
+    "inv.saving": "Saving…",
+    "inv.move.help":
+      "Receipt adds stock (and re-weights the moving-average cost); issue removes it; adjustment is a signed correction.",
+    "inv.moveFailed": "Move failed",
+
+    "inv.transfer.title": "Transfer between warehouses",
+    "inv.transfer": "Transfer",
+    "inv.transferring": "Transferring…",
+    "inv.transfer.sameWarehouse": "Source and destination must differ.",
+    "inv.transferFailed": "Transfer failed",
+
+    "inv.items.title": "Items (materials)",
+    "inv.addItem": "Add item",
+    "inv.creating": "Creating…",
+    "inv.createFailed": "Create failed",
+    "inv.items.namePlaceholder": "Portland cement",
+    "inv.items.unitPlaceholder": "bag",
+    "inv.items.empty": "No items yet — add one above.",
+
+    "inv.warehouses.title": "Warehouses",
+    "inv.addWarehouse": "Add warehouse",
+    "inv.warehouses.namePlaceholder": "Main site store",
+    "inv.warehouses.empty": "No warehouses yet — add one above.",
+  },
+  th: {
+    "inv.title": "คลังวัสดุ",
+    "inv.subtitle": "สต็อกคงเหลือและการตีมูลค่าด้วยต้นทุนเฉลี่ยเคลื่อนที่ คำนวณจากบัญชีการเคลื่อนไหวสต็อก",
+
+    "inv.item": "วัสดุ",
+    "inv.warehouse": "คลัง",
+    "inv.selectItem": "เลือกวัสดุ…",
+    "inv.select": "เลือก…",
+    "inv.from": "จาก",
+    "inv.to": "ไปยัง",
+    "inv.unitCost": "ราคาต่อหน่วย",
+    "inv.kind": "ประเภท",
+    "inv.kind.receipt": "รับเข้า",
+    "inv.kind.issue": "เบิกออก",
+    "inv.kind.adjustment": "ปรับยอด",
+
+    "inv.stock.title": "สต็อกคงเหลือ",
+    "inv.onHand": "คงเหลือ",
+    "inv.avgCost": "ต้นทุนเฉลี่ย",
+    "inv.value": "มูลค่า",
+    "inv.totalValue": "มูลค่าคลังวัสดุรวม",
+    "inv.stock.empty": "ยังไม่มีสต็อก เริ่มจากบันทึกรายการรับเข้าด้านล่าง",
+
+    "inv.move.title": "บันทึกการเคลื่อนไหวสต็อก",
+    "inv.recordMove": "บันทึกการเคลื่อนไหว",
+    "inv.saving": "กำลังบันทึก…",
+    "inv.move.help":
+      "รับเข้าจะเพิ่มสต็อก (พร้อมคำนวณต้นทุนเฉลี่ยเคลื่อนที่ใหม่) เบิกออกจะลดสต็อก ส่วนปรับยอดคือการแก้ไขจำนวนได้ทั้งเพิ่มและลด",
+    "inv.moveFailed": "บันทึกการเคลื่อนไหวไม่สำเร็จ",
+
+    "inv.transfer.title": "โอนย้ายระหว่างคลัง",
+    "inv.transfer": "โอนย้าย",
+    "inv.transferring": "กำลังโอนย้าย…",
+    "inv.transfer.sameWarehouse": "คลังต้นทางและปลายทางต้องไม่ซ้ำกัน",
+    "inv.transferFailed": "โอนย้ายไม่สำเร็จ",
+
+    "inv.items.title": "ทะเบียนวัสดุ",
+    "inv.addItem": "เพิ่มวัสดุ",
+    "inv.creating": "กำลังสร้าง…",
+    "inv.createFailed": "สร้างไม่สำเร็จ",
+    "inv.items.namePlaceholder": "ปูนซีเมนต์ปอร์ตแลนด์",
+    "inv.items.unitPlaceholder": "ถุง",
+    "inv.items.empty": "ยังไม่มีวัสดุ เพิ่มได้จากด้านบน",
+
+    "inv.warehouses.title": "คลัง",
+    "inv.addWarehouse": "เพิ่มคลัง",
+    "inv.warehouses.namePlaceholder": "คลังหลักหน้างาน",
+    "inv.warehouses.empty": "ยังไม่มีคลัง เพิ่มได้จากด้านบน",
+  },
+}

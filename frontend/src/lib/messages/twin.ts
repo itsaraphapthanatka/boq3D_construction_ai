@@ -1,0 +1,178 @@
+// i18n messages for the twin page (filled per-page). English is the source/fallback.
+export const messages: { en: Record<string, string>; th: Record<string, string> } = {
+  en: {
+    "twin.title": "Digital Twin",
+    "twin.subtitle": "Live progress + quality by zone, derived from the model's IFC storeys.",
+    "twin.syncZones": "Sync zones from model",
+    "twin.syncing": "Syncing…",
+
+    "twin.status.title": "Project status",
+    "twin.status.overallComplete": "overall complete",
+    "twin.status.zones": "zones",
+    "twin.status.openIssues": "open issues",
+    "twin.ev.title": "Earned value (EVM)",
+    "twin.ev.ev": "Earned value (EV)",
+    "twin.ev.pv": "Planned value (PV)",
+    "twin.ev.ac": "Actual cost (AC)",
+    "twin.ev.cv": "Cost variance (CV)",
+    "twin.ev.cpi": "CPI",
+    "twin.ev.sv": "Schedule variance (SV)",
+    "twin.ev.spi": "SPI",
+    "twin.ev.hint":
+      "EV = {progress}% complete × budget {budget}. Cost: CV = EV − AC, CPI = EV ÷ AC (>1 ⇒ under cost).",
+    "twin.ev.scheduleHint":
+      "Schedule: PV = {planned}% planned × budget; SV = EV − PV, SPI = EV ÷ PV (>1 ⇒ ahead of schedule).",
+    "twin.ev.noBaselineHint":
+      "Set a planned baseline below to unlock schedule variance (SV/SPI).",
+
+    "twin.zone": "Zone",
+    "twin.progress": "Progress",
+    "twin.setPercent": "Set %",
+
+    "twin.zoneStatus.not_started": "Not started",
+    "twin.zoneStatus.in_progress": "In progress",
+    "twin.zoneStatus.complete": "Complete",
+
+    "twin.sev.low": "Low",
+    "twin.sev.medium": "Medium",
+    "twin.sev.high": "High",
+    "twin.sev.critical": "Critical",
+
+    "twin.issueStatus.open": "Open",
+    "twin.issueStatus.in_progress": "In progress",
+    "twin.issueStatus.closed": "Closed",
+
+    "twin.heatmap.title": "3D heatmap",
+    "twin.heatmap.empty": "No model to visualize yet — upload + parse an IFC model, then sync zones.",
+    "twin.legend.openIssue": "Open issue",
+
+    "twin.scurve.title": "Progress over time (S-curve)",
+    "twin.scurve.aria": "Planned vs actual progress S-curve",
+    "twin.scurve.actual": "Actual",
+    "twin.scurve.planned": "Planned (baseline)",
+    "twin.captureSnapshot": "Capture snapshot",
+    "twin.capturing": "Capturing…",
+    "twin.scurve.oneHint": "Capture more snapshots over time to see the trend.",
+    "twin.scurve.empty": "No snapshots yet.",
+    "twin.scurve.emptyHint": "Click “Capture snapshot” to record today's overall progress.",
+
+    "twin.baseline.title": "Planned baseline (for SV/SPI)",
+    "twin.baseline.subtitle":
+      "The planned progress curve — % complete expected on each date. Planned value is interpolated from these points.",
+    "twin.baseline.colDate": "Planned date",
+    "twin.baseline.colPct": "Planned %",
+    "twin.baseline.add": "Add point",
+    "twin.baseline.adding": "Saving…",
+    "twin.baseline.remove": "Remove",
+    "twin.baseline.empty":
+      "No baseline yet — schedule variance (SV/SPI) stays unavailable until you add points.",
+    "twin.baseline.emptyView": "No planned baseline has been set for this project.",
+    "twin.baseline.invalid": "Enter a date and a percent between 0 and 100.",
+
+    "twin.zones.title": "Zones",
+    "twin.zones.empty": "No zones yet.",
+    "twin.zones.emptyEdit": "Click “Sync zones from model” to create them from the IFC storeys.",
+    "twin.zones.emptyView": "Ask a commercial lead to sync zones from the model.",
+
+    "twin.issues.title": "QC issues",
+    "twin.issues.empty": "No issues raised.",
+    "twin.issue.col": "Issue",
+    "twin.issue.titleLabel": "Title",
+    "twin.issue.titlePlaceholder": "e.g. Cracked slab",
+    "twin.issue.noZone": "(no zone)",
+    "twin.issue.elementGuid": "Element GUID",
+    "twin.issue.descPlaceholder": "optional detail",
+    "twin.issue.raise": "Raise issue",
+    "twin.issue.raising": "Raising…",
+    "twin.issue.raiseFailed": "Failed to raise issue",
+    "twin.issue.reopen": "Reopen",
+    "twin.issue.close": "Close",
+  },
+  th: {
+    "twin.title": "Digital Twin",
+    "twin.subtitle": "ความคืบหน้าและคุณภาพรายโซนแบบเรียลไทม์ อ้างอิงจากชั้น IFC ในโมเดล",
+    "twin.syncZones": "ดึงโซนจากโมเดล",
+    "twin.syncing": "กำลังดึงข้อมูล…",
+
+    "twin.status.title": "สถานะโปรเจกต์",
+    "twin.status.overallComplete": "แล้วเสร็จโดยรวม",
+    "twin.status.zones": "โซน",
+    "twin.status.openIssues": "ปัญหาที่ค้างอยู่",
+    "twin.ev.title": "มูลค่าที่ได้รับ (EVM)",
+    "twin.ev.ev": "มูลค่างานที่ทำได้ (EV)",
+    "twin.ev.pv": "มูลค่างานตามแผน (PV)",
+    "twin.ev.ac": "ต้นทุนจริง (AC)",
+    "twin.ev.cv": "ส่วนต่างต้นทุน (CV)",
+    "twin.ev.cpi": "ดัชนีต้นทุน (CPI)",
+    "twin.ev.sv": "ส่วนต่างด้านเวลา (SV)",
+    "twin.ev.spi": "ดัชนีด้านเวลา (SPI)",
+    "twin.ev.hint":
+      "EV = ความคืบหน้า {progress}% × งบประมาณ {budget} ด้านต้นทุน: CV = EV − AC, CPI = EV ÷ AC (>1 ⇒ ต่ำกว่างบ)",
+    "twin.ev.scheduleHint":
+      "ด้านเวลา: PV = แผน {planned}% × งบประมาณ; SV = EV − PV, SPI = EV ÷ PV (>1 ⇒ เร็วกว่าแผน)",
+    "twin.ev.noBaselineHint":
+      "กำหนด baseline แผนงานด้านล่างเพื่อเปิดใช้ส่วนต่างด้านเวลา (SV/SPI)",
+
+    "twin.zone": "โซน",
+    "twin.progress": "ความคืบหน้า",
+    "twin.setPercent": "กำหนด %",
+
+    "twin.zoneStatus.not_started": "ยังไม่เริ่ม",
+    "twin.zoneStatus.in_progress": "กำลังดำเนินการ",
+    "twin.zoneStatus.complete": "แล้วเสร็จ",
+
+    "twin.sev.low": "ต่ำ",
+    "twin.sev.medium": "ปานกลาง",
+    "twin.sev.high": "สูง",
+    "twin.sev.critical": "วิกฤต",
+
+    "twin.issueStatus.open": "ค้างอยู่",
+    "twin.issueStatus.in_progress": "กำลังดำเนินการ",
+    "twin.issueStatus.closed": "ปิดแล้ว",
+
+    "twin.heatmap.title": "ฮีตแมป 3D",
+    "twin.heatmap.empty": "ยังไม่มีโมเดลให้แสดงผล — อัปโหลดและประมวลผลโมเดล IFC ก่อน แล้วจึงดึงโซนจากโมเดล",
+    "twin.legend.openIssue": "ปัญหาที่ค้างอยู่",
+
+    "twin.scurve.title": "ความคืบหน้าตามช่วงเวลา (S-curve)",
+    "twin.scurve.aria": "S-curve เปรียบเทียบแผนกับงานจริง",
+    "twin.scurve.actual": "งานจริง",
+    "twin.scurve.planned": "ตามแผน (baseline)",
+    "twin.captureSnapshot": "บันทึกภาพรวม",
+    "twin.capturing": "กำลังบันทึก…",
+    "twin.scurve.oneHint": "บันทึกภาพรวมเพิ่มขึ้นเรื่อย ๆ ตามเวลา เพื่อดูแนวโน้ม",
+    "twin.scurve.empty": "ยังไม่มีบันทึกภาพรวม",
+    "twin.scurve.emptyHint": "คลิก “บันทึกภาพรวม” เพื่อบันทึกความคืบหน้ารวมของวันนี้",
+
+    "twin.baseline.title": "Baseline แผนงาน (สำหรับ SV/SPI)",
+    "twin.baseline.subtitle":
+      "เส้นความคืบหน้าตามแผน — % ที่คาดว่าจะแล้วเสร็จในแต่ละวันที่ มูลค่างานตามแผน (PV) คำนวณโดยประมาณค่าจากจุดเหล่านี้",
+    "twin.baseline.colDate": "วันที่ตามแผน",
+    "twin.baseline.colPct": "% ตามแผน",
+    "twin.baseline.add": "เพิ่มจุด",
+    "twin.baseline.adding": "กำลังบันทึก…",
+    "twin.baseline.remove": "ลบ",
+    "twin.baseline.empty": "ยังไม่มี baseline — จะใช้ส่วนต่างด้านเวลา (SV/SPI) ไม่ได้จนกว่าจะเพิ่มจุด",
+    "twin.baseline.emptyView": "โปรเจกต์นี้ยังไม่ได้กำหนด baseline แผนงาน",
+    "twin.baseline.invalid": "กรอกวันที่และเปอร์เซ็นต์ระหว่าง 0 ถึง 100",
+
+    "twin.zones.title": "โซน",
+    "twin.zones.empty": "ยังไม่มีโซน",
+    "twin.zones.emptyEdit": "คลิก “ดึงโซนจากโมเดล” เพื่อสร้างโซนจากชั้น IFC",
+    "twin.zones.emptyView": "แจ้งหัวหน้าฝ่ายพาณิชย์ให้ดึงโซนจากโมเดล",
+
+    "twin.issues.title": "ปัญหาคุณภาพ (QC)",
+    "twin.issues.empty": "ยังไม่มีการแจ้งปัญหา",
+    "twin.issue.col": "ปัญหา",
+    "twin.issue.titleLabel": "หัวข้อ",
+    "twin.issue.titlePlaceholder": "เช่น พื้นแตกร้าว",
+    "twin.issue.noZone": "(ไม่ระบุโซน)",
+    "twin.issue.elementGuid": "GUID ชิ้นส่วน",
+    "twin.issue.descPlaceholder": "รายละเอียดเพิ่มเติม (ไม่บังคับ)",
+    "twin.issue.raise": "แจ้งปัญหา",
+    "twin.issue.raising": "กำลังแจ้ง…",
+    "twin.issue.raiseFailed": "แจ้งปัญหาไม่สำเร็จ",
+    "twin.issue.reopen": "เปิดใหม่",
+    "twin.issue.close": "ปิด",
+  },
+}

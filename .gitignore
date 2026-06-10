@@ -1,0 +1,25 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Env & secrets
+.env
+*.local
+
+# Node (frontend, later)
+node_modules/
+dist/
+
+# OS
+.DS_Store
+
+# Uploaded IFC files / local storage volume (never commit source models)
+backend/var/
+ifc-storage/

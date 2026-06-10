@@ -1,0 +1,33 @@
+// i18n messages for the portfolio dashboard (ADR-029). English is the source/fallback.
+export const messages: { en: Record<string, string>; th: Record<string, string> } = {
+  en: {
+    "dash.title": "Portfolio dashboard",
+    "dash.subtitle": "Organization-wide rollup across all projects.",
+    "dash.projects": "Projects",
+    "dash.inventoryValue": "Inventory value",
+    "dash.apOutstanding": "Payables outstanding",
+    "dash.openInvoices": "{count} unpaid approved",
+    "dash.costRollup": "Cost — all projects",
+    "dash.budget": "Budget",
+    "dash.committed": "Committed",
+    "dash.actual": "Actual",
+    "dash.variance": "Variance",
+    "dash.varianceHint": "negative ⇒ projected overrun",
+    "dash.loadFailed": "Failed to load the dashboard.",
+  },
+  th: {
+    "dash.title": "ภาพรวมพอร์ตโฟลิโอ",
+    "dash.subtitle": "สรุปภาพรวมทั้งองค์กร รวมทุกโปรเจกต์",
+    "dash.projects": "โปรเจกต์",
+    "dash.inventoryValue": "มูลค่าสต็อกคงคลัง",
+    "dash.apOutstanding": "เจ้าหนี้คงค้างจ่าย",
+    "dash.openInvoices": "ค้างจ่าย {count} ใบ",
+    "dash.costRollup": "ต้นทุน — ทุกโปรเจกต์",
+    "dash.budget": "งบประมาณ",
+    "dash.committed": "ผูกพัน",
+    "dash.actual": "ต้นทุนจริง",
+    "dash.variance": "ส่วนต่าง",
+    "dash.varianceHint": "ติดลบ ⇒ คาดว่าจะเกินงบ",
+    "dash.loadFailed": "โหลดแดชบอร์ดไม่สำเร็จ",
+  },
+}
