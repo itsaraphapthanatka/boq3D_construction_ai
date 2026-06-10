@@ -1,0 +1,114 @@
+name: boq3d
+
+# Production deployment that CO-EXISTS with other stacks on the same host (e.g. pet_transport).
+#  • Distinct project name "boq3d" → containers/volumes/network are namespaced boq3d_* (no clash).
+#  • Only the FRONTEND is published; its nginx reverse-proxies /api → api:8000 over the internal
+#    network, so the API needs NO host port — this avoids the :8000 clash with pet_transport_api.
+#  • Frontend binds to 127.0.0.1 by default; put a host reverse proxy (deploy/nginx.boq3d.conf)
+#    in front for your domain + TLS. Set WEB_BIND=0.0.0.0 only for quick direct testing.
+#  • The api container runs DB migrations (alembic upgrade head) on boot, then serves.
+# Runbook: DEPLOY.md  •  Secrets: copy .env.prod.example → .env on the server (never commit .env).
+
+services:
+  api:
+    build: ./backend
+    environment:
+      BOQ_ENVIRONMENT: production
+      BOQ_LOG_JSON: "true"
+      BOQ_DATABASE_URL: postgresql+asyncpg://boq:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/boq
+      BOQ_REDIS_URL: redis://redis:6379/0
+      BOQ_QDRANT_URL: http://qdrant:6333
+      BOQ_JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      BOQ_STORAGE_LOCAL_PATH: /data/ifc-storage
+      BOQ_BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOQ_BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      # AI assistant — OpenAI by default (also supports gemini); key supplied via .env, optional.
+      BOQ_LLM_API_KEY: ${BOQ_LLM_API_KEY:-}
+      BOQ_LLM_MODEL: ${BOQ_LLM_MODEL:-gpt-4o-mini}
+      BOQ_LLM_PROVIDER: ${BOQ_LLM_PROVIDER:-openai}
+    volumes:
+      - ifc-storage:/data/ifc-storage
+    # No host port on purpose — reached via the frontend's /api proxy on the internal network.
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    restart: unless-stopped
+
+  worker:
+    build: ./backend
+    entrypoint: ["arq", "boq.infrastructure.tasks.worker.WorkerSettings"]
+    healthcheck:
+      disable: true
+    environment:
+      BOQ_ENVIRONMENT: production
+      BOQ_LOG_JSON: "true"
+      BOQ_DATABASE_URL: postgresql+asyncpg://boq:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/boq
+      BOQ_REDIS_URL: redis://redis:6379/0
+      BOQ_JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      BOQ_STORAGE_LOCAL_PATH: /data/ifc-storage
+    volumes:
+      - ifc-storage:/data/ifc-storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: boq
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: boq
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U boq -d boq"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "60", "1", "--appendonly", "no"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:${QDRANT_VERSION:-latest}
+    volumes:
+      - qdrant-data:/qdrant/storage
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    # The ONLY published port. Bound to 127.0.0.1 by default — front it with a host reverse proxy
+    # (deploy/nginx.boq3d.conf) for your domain + TLS. WEB_BIND=0.0.0.0 exposes it directly (testing).
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:80"
+    depends_on:
+      - api
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  redis-data:
+  qdrant-data:
+  ifc-storage:

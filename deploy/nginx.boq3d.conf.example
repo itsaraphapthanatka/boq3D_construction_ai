@@ -1,0 +1,28 @@
+# Host reverse proxy: route your domain → the boq3d frontend container (127.0.0.1:8080).
+# The frontend already proxies /api → api internally, so this fronts a SINGLE upstream.
+# Install:  copy to /etc/nginx/sites-available/boq3d.conf, symlink into sites-enabled, then
+#   sudo nginx -t && sudo systemctl reload nginx
+#   sudo certbot --nginx -d boq.yourdomain.com        # adds TLS + an HTTPS server block
+# This is a SEPARATE server block — it does NOT affect pet_transport (its own block / port).
+
+server {
+    listen 80;
+    server_name boq.yourdomain.com;          # <-- edit to your domain
+
+    # Match the app's 500 MiB IFC upload limit (+ multipart headroom).
+    client_max_body_size 550m;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;    # = WEB_BIND:WEB_PORT from .env
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # Stream large IFC uploads instead of buffering; allow time for upload + handling.
+        proxy_request_buffering off;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+    }
+}

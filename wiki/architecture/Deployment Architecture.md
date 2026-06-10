@@ -1,7 +1,7 @@
 ---
 type: architecture
-summary: "Self-hosted Docker Compose topology, configuration, health checks, observability, and the path to horizontal scale."
-updated: 2026-06-08
+summary: "Self-hosted Docker Compose topology, configuration, health checks, observability, co-hosting on a shared server, and the path to horizontal scale."
+updated: 2026-06-11
 tags: [architecture, deployment, docker, devops, observability]
 ---
 
@@ -59,7 +59,24 @@ and reverse-proxies `/api` to `api:8000`, same-origin / no CORS — [[ADR-014-Fr
 - Postgres → managed/replicated; Redis → managed/Sentinel; storage → S3/MinIO via the existing [[ADR-009-File-Storage-Abstraction|storage port]]. None require code changes.
 
 ## CI/CD (foundation)
-- CI: lint (ruff/mypy/eslint), unit+integration+API tests against ephemeral Postgres/Redis (compose or services), build images. Migrations (`alembic upgrade head`) run on deploy.
+- CI: lint (ruff/mypy/eslint), unit+integration+API tests against ephemeral Postgres/Redis (compose or services), build images. Migrations (`alembic upgrade head`) run on deploy. CI workflow: `.github/workflows/ci.yml`.
+
+## Co-hosting on a shared server (production)
+The dev `docker-compose.yml` publishes `api:8000` + `frontend:8080`. For a server that **already runs an
+unrelated stack** (e.g. `pet_transport`, which holds host `:8000`), a dedicated
+`docker-compose.prod.yml` deploys boq3D **alongside** it without collision:
+- **Namespaced** — top-level `name: boq3d` ⇒ containers/volumes/network are `boq3d_*`, disjoint from the other stack's `*`.
+- **Single published port** — only `frontend` is published, at `${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:80`. The API takes **no host port**; the frontend nginx reverse-proxies `/api → api:8000` over the internal network ([[ADR-014-Frontend-Container-Nginx-Proxy]]), so the `:8000` clash is structurally avoided.
+- **Self-contained backing services** — its own postgres16/redis/qdrant, internal-only (no host ports) ⇒ no clash with the other stack's DB/redis.
+- **Host reverse proxy** — `deploy/nginx.boq3d.conf.example` routes a domain → `127.0.0.1:8080` (TLS via certbot); `client_max_body_size 550m` for IFC uploads. A separate server block, so the co-hosted app is untouched.
+- Secrets via server-side `.env` (from `.env.prod.example`; gitignored). Full runbook: `DEPLOY.md`.
+
+## Controlled CD (manual deploy)
+`.github/workflows/deploy.yml` deploys over SSH but is **deliberately not** triggered on every push to
+`main` (the server hosts a live app). It runs on **`workflow_dispatch`** (manual) or a **`v*` tag**, then
+SSHes in and runs `git pull && docker compose -f docker-compose.prod.yml up -d --build` (= `deploy/deploy.sh`;
+migrations run on api boot). Server access uses repo secrets `DEPLOY_SSH_{HOST,USER,KEY,PORT}` + `DEPLOY_APP_DIR`
+(SSH keys live only in GitHub Secrets — never in the repo).
 
 ## Related
 - [[System Architecture]] · [[Security Architecture]] · [[ADR-008-Self-Hosted-Docker-Deployment]] · [[ADR-014-Frontend-Container-Nginx-Proxy]] · [[ADR-009-File-Storage-Abstraction]]
