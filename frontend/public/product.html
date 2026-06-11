@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>boq3D — แพลตฟอร์มก่อสร้างยุค AI · จาก BIM สู่ BOQ</title>
+<meta name="description" content="boq3D เปลี่ยนโมเดล IFC ให้เป็นปริมาณงานและ BOQ อัตโนมัติ ต่อยอดสู่การประเมินราคา ควบคุมต้นทุน จัดซื้อ คลังวัสดุ Digital Twin และผู้ช่วย AI — ครบในแพลตฟอร์มเดียว" />
+<meta property="og:title" content="boq3D — แพลตฟอร์มก่อสร้างยุค AI" />
+<meta property="og:description" content="จากโมเดล BIM สู่ BOQ ในไม่กี่นาที พร้อมต้นทุน จัดซื้อ และ Digital Twin" />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Noto+Sans+Thai:wght@300;400;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* ───────────────────────── Design tokens (DESIGN-apple.md) ───────────────────────── */
+  :root{
+    --blue:#0066cc; --blue-focus:#0071e3; --blue-on-dark:#2997ff;
+    --ink:#1d1d1f; --on-dark:#ffffff; --muted-dark:#cccccc; --ink-80:#333333; --ink-48:#7a7a7a;
+    --canvas:#ffffff; --parchment:#f5f5f7; --pearl:#fafafc;
+    --tile1:#272729; --tile2:#2a2a2c; --tile3:#252527; --black:#000000;
+    --hairline:#e0e0e0; --divider:#f0f0f0;
+    --r-sm:8px; --r-md:11px; --r-lg:18px; --r-pill:9999px;
+    --s-xs:8px; --s-sm:12px; --s-md:17px; --s-lg:24px; --s-xl:32px; --s-xxl:48px; --s-sec:80px;
+    /* the ONE shadow in the system — product imagery only */
+    --product-shadow:rgba(0,0,0,.22) 3px 5px 30px 0;
+    --thai:"Noto Sans Thai"; --latin:"Inter";
+    --font: var(--latin), var(--thai), system-ui, -apple-system, "SF Pro Text", sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    font-family:var(--font); background:var(--canvas); color:var(--ink);
+    font-size:17px; line-height:1.47; letter-spacing:-.01em;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  ::selection{background:rgba(0,102,204,.16)}
+
+  /* ───────────────────────── Typography scale ───────────────────────── */
+  .t-hero{font-size:clamp(40px,7vw,72px); font-weight:700; line-height:1.05; letter-spacing:-.025em}
+  .t-display{font-size:clamp(30px,4.6vw,46px); font-weight:600; line-height:1.1; letter-spacing:-.02em}
+  .t-lead{font-size:clamp(20px,2.6vw,28px); font-weight:400; line-height:1.3; letter-spacing:0}
+  .t-tagline{font-size:21px; font-weight:600; line-height:1.25; letter-spacing:0}
+  .t-body{font-size:17px; font-weight:400; line-height:1.55}
+  .t-caption{font-size:14px; font-weight:400; line-height:1.45; letter-spacing:0}
+  .eyebrow{font-size:14px; font-weight:600; letter-spacing:.02em; text-transform:none}
+  .blue{color:var(--blue)} .blue-d{color:var(--blue-on-dark)}
+  .muted{color:var(--ink-48)} .muted-d{color:var(--muted-dark)}
+
+  /* ───────────────────────── Global nav (black, pinned) ───────────────────────── */
+  .nav{position:sticky;top:0;z-index:100;background:rgba(0,0,0,.92);
+    backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+    height:48px;display:flex;align-items:center;color:var(--on-dark)}
+  .nav-inner{width:100%;max-width:1100px;margin:0 auto;padding:0 22px;display:flex;align-items:center;gap:var(--s-lg)}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:18px;letter-spacing:-.02em;color:#fff;text-decoration:none}
+  .brand .mark{width:22px;height:22px;display:block}
+  .nav-links{display:flex;gap:26px;margin-left:18px;flex:1}
+  .nav-links a{color:rgba(255,255,255,.82);text-decoration:none;font-size:13px;letter-spacing:-.01em;transition:color .2s}
+  .nav-links a:active{color:#fff}
+  .nav-cta{display:flex;gap:10px;align-items:center}
+  .nav-signin{color:rgba(255,255,255,.82);text-decoration:none;font-size:13px}
+
+  /* ───────────────────────── Buttons ───────────────────────── */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font-family:var(--font);font-size:17px;font-weight:400;letter-spacing:-.01em;
+    text-decoration:none;cursor:pointer;border:none;border-radius:var(--r-pill);
+    padding:11px 22px;transition:transform .14s ease, background .2s, opacity .2s;white-space:nowrap}
+  .btn:active{transform:scale(.95)}
+  .btn--primary{background:var(--blue);color:#fff}
+  .btn--primary:active{background:var(--blue)}
+  .btn--ghost{background:transparent;color:var(--blue);border:1px solid var(--blue)}
+  .btn--ghost-d{background:transparent;color:var(--blue-on-dark);border:1px solid var(--blue-on-dark)}
+  .btn--nav{background:var(--blue);color:#fff;font-size:13px;padding:7px 15px}
+  .btn-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .arrow-link{color:var(--blue);text-decoration:none;font-size:17px;display:inline-flex;align-items:center;gap:5px;transition:gap .2s}
+  .arrow-link.d{color:var(--blue-on-dark)}
+  .arrow-link:active{gap:9px}
+  .arrow-link i{font-style:normal;transition:transform .2s}
+
+  /* ───────────────────────── Tiles (edge-to-edge, color = divider) ───────────────────────── */
+  .tile{padding:var(--s-sec) 22px;position:relative;overflow:hidden}
+  .tile--light{background:var(--canvas);color:var(--ink)}
+  .tile--parchment{background:var(--parchment);color:var(--ink)}
+  .tile--dark{background:var(--tile1);color:var(--on-dark)}
+  .tile--dark2{background:var(--tile2);color:var(--on-dark)}
+  .tile--dark3{background:var(--tile3);color:var(--on-dark)}
+  .tile--black{background:var(--black);color:var(--on-dark)}
+  .inner{max-width:1100px;margin:0 auto}
+  .inner--narrow{max-width:840px}
+  .center{text-align:center}
+  .stack > * + *{margin-top:var(--s-md)}
+  .tagrow{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--blue);margin-bottom:var(--s-sm)}
+  .dark .tagrow, .tile--dark .tagrow, .tile--dark2 .tagrow, .tile--dark3 .tagrow, .tile--black .tagrow{color:var(--blue-on-dark)}
+
+  /* Two-column feature layout */
+  .feat{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,72px);align-items:center}
+  .feat--rev .feat-media{order:2}
+  .feat-copy .t-display{margin-bottom:var(--s-md)}
+  .feat-copy .t-body{max-width:30em;color:var(--ink-80)}
+  .tile--dark .feat-copy .t-body,.tile--dark2 .feat-copy .t-body,.tile--dark3 .feat-copy .t-body{color:var(--muted-dark)}
+  .pts{margin-top:var(--s-lg);display:flex;flex-direction:column;gap:12px}
+  .pt{display:flex;gap:11px;align-items:flex-start;font-size:16px;line-height:1.45}
+  .pt svg{flex:none;margin-top:3px}
+
+  /* ───────────────────────── Screenshot frame (carries the ONE shadow) ───────────────────────── */
+  .screen{border-radius:var(--r-lg);overflow:hidden;background:#fff;
+    box-shadow:var(--product-shadow);border:1px solid rgba(0,0,0,.06)}
+  .screen-bar{height:34px;background:#f6f6f8;border-bottom:1px solid var(--divider);
+    display:flex;align-items:center;gap:7px;padding:0 13px}
+  .screen-bar .dot{width:11px;height:11px;border-radius:50%}
+  .dot1{background:#febc2e}.dot2{background:#28c840;opacity:.9}.dot0{background:#ff5f57}
+  .screen-url{margin-left:12px;background:#fff;border-radius:var(--r-pill);height:20px;
+    font-size:11px;color:var(--ink-48);display:flex;align-items:center;padding:0 12px;
+    border:1px solid var(--divider);max-width:280px;overflow:hidden;white-space:nowrap}
+  .screen img{display:block;width:100%;height:auto}
+  /* crop tall UI screenshots (content sits up top, empty space below) to a tidy frame */
+  .shot img{aspect-ratio:16/10;object-fit:cover;object-position:top center}
+  .hero-screen .shot img{aspect-ratio:16/8}
+
+  /* ───────────────────────── Hero ───────────────────────── */
+  .hero{padding:clamp(56px,9vw,104px) 22px var(--s-sec)}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,5vw,64px);align-items:center;max-width:1100px;margin:0 auto}
+  .hero h1{margin-bottom:var(--s-md)}
+  .hero .t-lead{color:var(--ink-80);max-width:18em;margin-bottom:var(--s-lg)}
+  .hero-note{margin-top:var(--s-md);font-size:13px;color:var(--ink-48)}
+  .hero-stage{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+  .hero-stage svg{width:100%;height:100%;overflow:visible}
+  /* floating quantity callouts over the wireframe */
+  .qtag{position:absolute;background:#fff;border:1px solid var(--hairline);border-radius:var(--r-pill);
+    padding:7px 13px;font-size:13px;font-weight:600;letter-spacing:-.01em;color:var(--ink);
+    box-shadow:rgba(0,0,0,.08) 0 4px 14px;display:flex;gap:7px;align-items:center;
+    opacity:0;transform:translateY(8px);transition:opacity .6s ease, transform .6s ease}
+  .qtag .v{color:var(--blue);font-weight:700;font-feature-settings:"tnum"}
+  .qtag.show{opacity:1;transform:none}
+  .qtag.q1{top:9%;left:-2%} .qtag.q2{top:33%;right:-4%} .qtag.q3{bottom:30%;left:-6%} .qtag.q4{bottom:6%;right:2%}
+  .hero-screen{max-width:1100px;margin:clamp(40px,6vw,72px) auto 0}
+
+  /* wireframe stroke draw */
+  .wf{fill:none;stroke:var(--blue);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+  .wf-soft{fill:rgba(0,102,204,.05);stroke:var(--blue);stroke-width:1.6}
+  .draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.5s cubic-bezier(.6,.05,.2,1) forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+
+  /* ───────────────────────── Stats band (count-up) ───────────────────────── */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-lg);text-align:center}
+  .stat .num{font-size:clamp(40px,5.5vw,60px);font-weight:700;letter-spacing:-.03em;line-height:1;font-feature-settings:"tnum"}
+  .stat .lab{margin-top:12px;font-size:15px;color:var(--muted-dark)}
+
+  /* ───────────────────────── Roadmap ───────────────────────── */
+  .road{display:grid;grid-template-columns:repeat(7,1fr);gap:14px;margin-top:var(--s-xl);counter-reset:m}
+  .mile{border:1px solid var(--hairline);border-radius:var(--r-lg);padding:var(--s-lg) var(--s-md);background:var(--canvas)}
+  .mile .mtag{font-size:12px;font-weight:700;color:var(--blue);letter-spacing:0}
+  .mile h4{font-size:15px;font-weight:600;margin:8px 0 6px;letter-spacing:-.01em}
+  .mile p{font-size:13px;color:var(--ink-48);line-height:1.4}
+  .mile .chk{display:inline-flex;margin-top:11px;font-size:11px;font-weight:600;color:#1a8a3a;
+    background:rgba(40,200,64,.1);border-radius:var(--r-pill);padding:3px 9px;gap:5px;align-items:center}
+
+  /* ───────────────────────── S-curve animated chart ───────────────────────── */
+  .chart{width:100%;height:auto;border-radius:var(--r-lg);background:rgba(255,255,255,.04);padding:8px}
+  .chart .grid{stroke:rgba(255,255,255,.1);stroke-width:1}
+  .chart .axis{stroke:rgba(255,255,255,.28);stroke-width:1}
+  .chart .lbl{fill:var(--muted-dark);font-size:11px;font-family:var(--font)}
+  .chart .base{fill:none;stroke:var(--blue-on-dark);stroke-width:2;stroke-dasharray:5 5;opacity:.55}
+  .chart .actual{fill:none;stroke:var(--blue-on-dark);stroke-width:3;stroke-linecap:round}
+  .chart .dot{fill:#fff;stroke:var(--blue-on-dark);stroke-width:3}
+  .chart .area{fill:rgba(41,151,255,.08)}
+
+  /* ───────────────────────── Reveal animation ───────────────────────── */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.22,.61,.36,1),transform .8s cubic-bezier(.22,.61,.36,1);transition-delay:var(--d,0s)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* ───────────────────────── Footer ───────────────────────── */
+  .footer{background:var(--parchment);color:var(--ink-80);padding:64px 22px 40px}
+  .foot-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:var(--s-xl)}
+  .foot-col h5{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:14px;letter-spacing:-.01em}
+  .foot-col a{display:block;color:var(--ink-80);text-decoration:none;font-size:14px;line-height:2.2}
+  .foot-col a:active{color:var(--blue)}
+  .foot-about{font-size:14px;color:var(--ink-48);line-height:1.6;max-width:26em}
+  .foot-legal{max-width:1100px;margin:32px auto 0;padding-top:22px;border-top:1px solid var(--hairline);
+    font-size:12px;color:var(--ink-48);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  /* ───────────────────────── Responsive ───────────────────────── */
+  @media (max-width:920px){
+    .nav-links{display:none}
+    .feat{grid-template-columns:1fr;gap:36px}
+    .feat--rev .feat-media{order:0}
+    .hero-grid{grid-template-columns:1fr;text-align:center}
+    .hero .t-lead{margin-left:auto;margin-right:auto}
+    .hero .btn-row{justify-content:center}
+    .hero-stage{max-width:440px;margin:0 auto;aspect-ratio:4/5}
+    .stats{grid-template-columns:repeat(2,1fr);gap:var(--s-xl) var(--s-lg)}
+    .road{grid-template-columns:repeat(2,1fr)}
+    .foot-grid{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:560px){
+    .tile{padding:var(--s-xxl) 18px}
+    .road{grid-template-columns:1fr}
+    .foot-grid{grid-template-columns:1fr}
+    .qtag{font-size:11px;padding:5px 10px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{scroll-behavior:auto!important}
+    .reveal{opacity:1!important;transform:none!important;transition:none!important}
+    .draw{animation:none!important;stroke-dashoffset:0!important}
+    .qtag{opacity:1!important;transform:none!important}
+    .btn,.arrow-link{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ───────────────────────── GLOBAL NAV ───────────────────────── -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="#2997ff" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M12 2v10l9-5M12 12v10M12 12 3 7" fill="none" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" opacity=".85"/>
+      </svg>
+      boq<span style="color:#2997ff">3D</span>
+    </a>
+    <div class="nav-links">
+      <a href="#takeoff">ถอดปริมาณ</a>
+      <a href="#boq">BOQ</a>
+      <a href="#cost">ต้นทุน</a>
+      <a href="#procurement">จัดซื้อ</a>
+      <a href="#twin">Digital Twin</a>
+      <a href="#ai">ผู้ช่วย AI</a>
+      <a href="#roadmap">โรดแมป</a>
+    </div>
+    <div class="nav-cta">
+      <a class="nav-signin" href="/">เข้าสู่ระบบ</a>
+      <a class="btn btn--nav" href="/">ทดลองใช้</a>
+    </div>
+  </div>
+</nav>
+
+<span id="top"></span>
+
+<!-- ───────────────────────── HERO ───────────────────────── -->
+<header class="hero tile--light">
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <div class="tagrow" style="justify-content:flex-start"><span class="eyebrow">แพลตฟอร์มก่อสร้างยุค AI</span></div>
+      <h1 class="t-hero">จากโมเดล BIM<br/>สู่ <span class="blue">BOQ</span> อัตโนมัติ</h1>
+      <p class="t-lead">อัปโหลดไฟล์ IFC แล้วให้ boq3D ถอดปริมาณงาน จัดทำบัญชีปริมาณงาน ประเมินราคา และคุมต้นทุนทั้งโครงการ — ในที่เดียว</p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="/">เริ่มใช้งานฟรี</a>
+        <a class="arrow-link" href="#takeoff">ดูว่าทำงานอย่างไร <i>→</i></a>
+      </div>
+      <p class="hero-note">รองรับ IFC 2x3 และ IFC 4 · ใช้งานภาษาไทยเต็มรูปแบบ</p>
+    </div>
+
+    <!-- Animated isometric wireframe building -->
+    <div class="hero-stage" id="stage">
+      <svg viewBox="0 0 400 420" aria-label="โมเดลอาคารสามมิติแปลงเป็นปริมาณงาน">
+        <!-- floor plates: a(200,Y) b(278,Y+45) c(200,Y+90) d(122,Y+45), Y per level -->
+        <polygon class="wf-soft draw" style="--len:560" points="200,126 278,171 200,216 122,171"/>
+        <polygon class="wf draw"      style="--len:560;animation-delay:.15s" points="200,184 278,229 200,274 122,229"/>
+        <polygon class="wf draw"      style="--len:560;animation-delay:.3s"  points="200,242 278,287 200,332 122,287"/>
+        <polygon class="wf draw"      style="--len:560;animation-delay:.45s" points="200,300 278,345 200,390 122,345"/>
+        <!-- vertical columns -->
+        <line class="wf draw" style="--len:174;animation-delay:.55s" x1="200" y1="126" x2="200" y2="300"/>
+        <line class="wf draw" style="--len:174;animation-delay:.62s" x1="278" y1="171" x2="278" y2="345"/>
+        <line class="wf draw" style="--len:174;animation-delay:.69s" x1="122" y1="171" x2="122" y2="345"/>
+        <line class="wf draw" style="--len:174;animation-delay:.76s" x1="200" y1="216" x2="200" y2="390"/>
+      </svg>
+      <div class="qtag q1"><span>พื้น</span><span class="v">2,545 ม²</span></div>
+      <div class="qtag q2"><span>ผนัง</span><span class="v">1,151 ม²</span></div>
+      <div class="qtag q3"><span>เสา·คาน</span><span class="v">66 ม³</span></div>
+      <div class="qtag q4"><span>ประตู·หน้าต่าง</span><span class="v">36 ชุด</span></div>
+    </div>
+  </div>
+
+  <!-- Hero product screenshot -->
+  <div class="hero-screen reveal" style="--d:.2s">
+    <figure class="screen shot">
+      <div class="screen-bar"><span class="dot dot0"></span><span class="dot dot1"></span><span class="dot dot2"></span>
+        <span class="screen-url">boq3d.twinveetech.com</span></div>
+      <img src="/manual-img/dashboard.jpg" alt="แดชบอร์ดภาพรวมพอร์ตโฟลิโอของ boq3D" loading="lazy" />
+    </figure>
+  </div>
+</header>
+
+<!-- ───────────────────────── 1. IFC → TAKEOFF (dark) ───────────────────────── -->
+<section class="tile tile--dark" id="takeoff">
+  <div class="inner feat">
+    <div class="feat-copy reveal">
+      <div class="tagrow" style="justify-content:flex-start"><span class="eyebrow">ขั้นที่ 1 · โมเดล &amp; ถอดปริมาณ</span></div>
+      <h2 class="t-display">อัปโหลด IFC<br/>ปริมาณงานมาเอง</h2>
+      <p class="t-body">ลากไฟล์ IFC จาก Revit, ArchiCAD หรือ FreeCAD เข้ามา ระบบแยกชิ้นส่วน อ่านค่าปริมาณจากโมเดล และจัดเก็บเป็นเวอร์ชัน พร้อมแสดงสถานะการประมวลผลแบบเรียลไทม์</p>
+      <div class="pts">
+        <div class="pt"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 9.5l3.2 3.2L14 6" fill="none" stroke="#2997ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>รองรับ IFC 2x3 / IFC 4 — ถอดผนัง พื้น เสา คาน ประตู หน้าต่าง</span></div>
+        <div class="pt"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 9.5l3.2 3.2L14 6" fill="none" stroke="#2997ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>จัดการหลายเวอร์ชันของโมเดลในโครงการเดียว</span></div>
+        <div class="pt"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 9.5l3.2 3.2L14 6" fill="none" stroke="#2997ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ดูโมเดล 3D ได้บนเบราว์เซอร์ ไม่ต้องลงโปรแกรม</span></div>
+      </div>
+    </div>
+    <div class="feat-media reveal" style="--d:.12s">
+      <figure class="screen shot">
+        <div class="screen-bar"><span class="dot dot0"></span><span class="dot dot1"></span><span class="dot dot2"></span><span class="screen-url">โครงการ · โมเดล IFC</span></div>
+        <img src="/manual-img/models.jpg" alt="หน้าจัดการเวอร์ชันโมเดล IFC พร้อมจำนวนชิ้นส่วน" loading="lazy" />
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── 2. BOQ (parchment) ───────────────────────── -->
+<section class="tile tile--parchment" id="boq">
+  <div class="inner feat feat--rev">
+    <div class="feat-media reveal">
+      <figure class="screen shot">
+        <div class="screen-bar"><span class="dot dot0"></span><span class="dot dot1"></span><span class="dot dot2"></span><span class="screen-url">โครงการ · BOQ</span></div>
+        <img src="/manual-img/boq.jpg" alt="รายการบัญชีปริมาณงาน BOQ พร้อมสถานะฉบับร่างและฉบับสมบูรณ์" loading="lazy" />
+      </figure>
+    </div>
+    <div class="feat-copy reveal" style="--d:.12s">
+      <div class="tagrow" style="justify-content:flex-start"><span class="eyebrow">ขั้นที่ 2 · บัญชีปริมาณงาน</span></div>
+      <h2 class="t-display">BOQ ที่ตรวจสอบ<br/>ย้อนกลับได้ทุกชิ้น</h2>
+      <p class="t-body">สร้าง BOQ จากโมเดลด้วยระบบหมวดหมู่ UniFormat ทุกบรรทัดผูกกลับไปยังชิ้นส่วนจริงในโมเดล แก้ไขปริมาณได้พร้อมเหตุผลกำกับ ใส่ค่าโสหุ้ย–กำไร–สำรอง แล้วส่งออกเป็น Excel หรือ CSV</p>
+      <div class="pts">
+        <div class="pt"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 9.5l3.2 3.2L14 6" fill="none" stroke="#0066cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>จัดหมวดอัตโนมัติด้วย UniFormat + แมป IFC → รหัสงาน</span></div>
+        <div class="pt"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 9.5l3.2 3.2L14 6" fill="none" stroke="#0066cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>แก้ไขมีประวัติ (audit) ป้องกันแก้ชนกันด้วย row version</span></div>
+        <div class="pt"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 9.5l3.2 3.2L14 6" fill="none" stroke="#0066cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ส่งออก Excel / CSV และล็อกเป็นฉบับสมบูรณ์</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── 3. COST (dark2) ───────────────────────── -->
+<section class="tile tile--dark2" id="cost">
+  <div class="inner feat">
+    <div class="feat-copy reveal">
+      <div class="tagrow" style="justify-content:flex-start"><span class="eyebrow">ขั้นที่ 3 · ประเมินราคา &amp; คุมต้นทุน</span></div>
+      <h2 class="t-display">ประเมินราคา<br/>แล้วคุมจริงทุกบาท</h2>
+      <p class="t-body">ผูกคลังราคา (Rate Card) เข้ากับ BOQ เพื่อได้ราคากลางทันที จากนั้นเดินงานจริง: บันทึกต้นทุน ผูกพัน PO เบิกวัสดุจากคลัง และงานเพิ่ม–ลด เทียบกับงบทุกช่วงเวลา</p>
+      <div class="pts">
+        <div class="pt"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 9.5l3.2 3.2L14 6" fill="none" stroke="#2997ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>คลังราคาหลายสกุลเงิน จับคู่ตามรหัสงานและหน่วย</span></div>
+        <div class="pt"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 9.5l3.2 3.2L14 6" fill="none" stroke="#2997ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>งบ · ผูกพัน · ต้นทุนจริง · ส่วนต่าง ในมุมมองเดียว</span></div>
+        <div class="pt"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 9.5l3.2 3.2L14 6" fill="none" stroke="#2997ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>เบิกวัสดุจากคลังคิดต้นทุนเฉลี่ยเคลื่อนที่อัตโนมัติ</span></div>
+      </div>
+    </div>
+    <div class="feat-media reveal" style="--d:.12s">
+      <figure class="screen shot">
+        <div class="screen-bar"><span class="dot dot0"></span><span class="dot dot1"></span><span class="dot dot2"></span><span class="screen-url">โครงการ · การควบคุมต้นทุน</span></div>
+        <img src="/manual-img/cost.jpg" alt="หน้าการควบคุมต้นทุนของโครงการ" loading="lazy" />
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── 4. PROCUREMENT (light) ───────────────────────── -->
+<section class="tile tile--light" id="procurement">
+  <div class="inner feat feat--rev">
+    <div class="feat-media reveal">
+      <figure class="screen shot">
+        <div class="screen-bar"><span class="dot dot0"></span><span class="dot dot1"></span><span class="dot dot2"></span><span class="screen-url">โครงการ · การจัดซื้อ</span></div>
+        <img src="/manual-img/procurement.jpg" alt="หน้าการจัดซื้อ สร้างใบสั่งซื้อ PO ผูกกับงบ" loading="lazy" />
+      </figure>
+    </div>
+    <div class="feat-copy reveal" style="--d:.12s">
+      <div class="tagrow" style="justify-content:flex-start"><span class="eyebrow">ขั้นที่ 4 · จัดซื้อ</span></div>
+      <h2 class="t-display">จัดซื้อครบวงจร<br/>RFQ ถึงจ่ายเงิน</h2>
+      <p class="t-body">ตั้งแต่สอบราคา เปรียบเทียบใบเสนอราคา ออกใบสั่งซื้อ รับของ ใบแจ้งหนี้ ไปจนถึงงวดงาน — พร้อมหักภาษี ณ ที่จ่ายและเงินประกันผลงาน และระบบอนุมัติแบบ maker–checker</p>
+      <div class="pts">
+        <div class="pt"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 9.5l3.2 3.2L14 6" fill="none" stroke="#0066cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>RFQ → ใบเสนอราคา → เลือกผู้ชนะ → PO → รับของ → ใบแจ้งหนี้</span></div>
+        <div class="pt"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 9.5l3.2 3.2L14 6" fill="none" stroke="#0066cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>หัก ณ ที่จ่าย + เงินประกันผลงาน คำนวณให้อัตโนมัติ</span></div>
+        <div class="pt"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 9.5l3.2 3.2L14 6" fill="none" stroke="#0066cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ทะเบียนผู้ขายและการอนุมัติแยกบทบาทผู้ทำ–ผู้ตรวจ</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── 5. DIGITAL TWIN + EVM (dark3) ───────────────────────── -->
+<section class="tile tile--dark3" id="twin">
+  <div class="inner">
+    <div class="center reveal" style="max-width:680px;margin:0 auto var(--s-xl)">
+      <div class="tagrow"><span class="eyebrow">ขั้นที่ 5 · Digital Twin &amp; EVM</span></div>
+      <h2 class="t-display">เห็นความคืบหน้า<br/>และมูลค่าที่ได้รับจริง</h2>
+      <p class="t-body muted-d" style="margin-top:var(--s-md)">ซิงก์โซนงานจากชั้นอาคารในโมเดล บันทึกความคืบหน้า บริหารปัญหาหน้างาน และวัดผลด้วย Earned Value เต็มรูปแบบ — EV, PV, AC, CV, SV, CPI, SPI</p>
+    </div>
+    <div class="feat" style="align-items:stretch">
+      <div class="feat-media reveal">
+        <!-- Animated S-curve -->
+        <figure class="screen" style="background:var(--tile1);border-color:rgba(255,255,255,.08)">
+          <div class="screen-bar" style="background:#1f1f21;border-color:rgba(255,255,255,.08)">
+            <span class="dot dot0"></span><span class="dot dot1"></span><span class="dot dot2"></span>
+            <span class="screen-url" style="background:#161617;color:#888;border-color:rgba(255,255,255,.08)">ความคืบหน้าตามช่วงเวลา (S-curve)</span>
+          </div>
+          <div style="padding:22px 18px 14px;background:var(--tile1)">
+            <svg class="chart" id="scurve" viewBox="0 0 520 260" aria-label="กราฟ S-curve เทียบแผนกับงานจริง">
+              <line class="grid" x1="50" y1="40"  x2="500" y2="40"/>
+              <line class="grid" x1="50" y1="110" x2="500" y2="110"/>
+              <line class="grid" x1="50" y1="180" x2="500" y2="180"/>
+              <line class="axis" x1="50" y1="220" x2="500" y2="220"/>
+              <line class="axis" x1="50" y1="30"  x2="50"  y2="220"/>
+              <text class="lbl" x="14" y="44">100</text>
+              <text class="lbl" x="22" y="114">50</text>
+              <text class="lbl" x="34" y="224">0</text>
+              <text class="lbl" x="44" y="238">ม.ค.</text>
+              <text class="lbl" x="250" y="238">มิ.ย.</text>
+              <text class="lbl" x="470" y="238">ธ.ค.</text>
+              <!-- baseline (planned), straight climb -->
+              <path id="baseLine" class="base" d="M50,220 L500,40"/>
+              <!-- actual S-curve area + line -->
+              <path id="areaPath" class="area" d="M50,220 C170,210 250,150 330,90 C400,55 460,46 500,42 L500,220 Z" opacity="0"/>
+              <path id="actLine"  class="actual" d="M50,220 C170,210 250,150 330,90 C400,55 460,46 500,42"/>
+              <circle id="actDot" class="dot" r="5" cx="50" cy="220"/>
+              <!-- legend -->
+              <line x1="320" y1="20" x2="345" y2="20" class="actual"/><text class="lbl" x="350" y="24">งานจริง</text>
+              <line x1="410" y1="20" x2="435" y2="20" class="base"/><text class="lbl" x="440" y="24">ตามแผน</text>
+            </svg>
+          </div>
+        </figure>
+      </div>
+      <div class="feat-media reveal" style="--d:.14s">
+        <figure class="screen">
+          <div class="screen-bar"><span class="dot dot0"></span><span class="dot dot1"></span><span class="dot dot2"></span><span class="screen-url">มูลค่าที่ได้รับ (EVM)</span></div>
+          <img src="/manual-img/twin-evm.jpg" alt="ตัวชี้วัด Earned Value: EV, PV, AC, CV, CPI, SV, SPI" loading="lazy" />
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── 6. AI ASSISTANT (parchment) ───────────────────────── -->
+<section class="tile tile--parchment" id="ai">
+  <div class="inner feat">
+    <div class="feat-copy reveal">
+      <div class="tagrow" style="justify-content:flex-start"><span class="eyebrow">ขั้นที่ 6 · ผู้ช่วย AI</span></div>
+      <h2 class="t-display">ถามโครงการ<br/>เป็นภาษาคน</h2>
+      <p class="t-body">ผู้ช่วย AI ประจำโครงการตอบคำถามจากข้อมูลจริง — ความคืบหน้า ต้นทุน คุณภาพ และจุดที่ต้องเฝ้าระวัง รองรับทั้ง OpenAI และ Gemini เปลี่ยนผู้ให้บริการได้โดยไม่กระทบระบบ</p>
+      <div class="btn-row" style="margin-top:var(--s-lg)">
+        <a class="arrow-link" href="/">เปิดผู้ช่วย AI <i>→</i></a>
+      </div>
+    </div>
+    <div class="feat-media reveal" style="--d:.12s">
+      <figure class="screen shot">
+        <div class="screen-bar"><span class="dot dot0"></span><span class="dot dot1"></span><span class="dot dot2"></span><span class="screen-url">โครงการ · ผู้ช่วย AI</span></div>
+        <img src="/manual-img/ai.jpg" alt="ผู้ช่วย AI ประจำโครงการ ถามตอบเป็นภาษาไทย" loading="lazy" />
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── STATS BAND (black, count-up) ───────────────────────── -->
+<section class="tile tile--black">
+  <div class="inner">
+    <div class="stats">
+      <div class="stat reveal"><div class="num"><span data-count="7">0</span></div><div class="lab">โมดูลครบวงจร M1–M7</div></div>
+      <div class="stat reveal" style="--d:.1s"><div class="num"><span data-count="100">0</span>%</div><div class="lab">ตรวจย้อนกลับถึงชิ้นส่วนโมเดล</div></div>
+      <div class="stat reveal" style="--d:.2s"><div class="num"><span data-count="7">0</span></div><div class="lab">ตัวชี้วัด EVM</div></div>
+      <div class="stat reveal" style="--d:.3s"><div class="num"><span data-count="2">0</span></div><div class="lab">ภาษา ไทย · อังกฤษ</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── ROADMAP (light) ───────────────────────── -->
+<section class="tile tile--light" id="roadmap">
+  <div class="inner">
+    <div class="center reveal" style="max-width:640px;margin:0 auto">
+      <div class="tagrow"><span class="eyebrow">โรดแมปผลิตภัณฑ์</span></div>
+      <h2 class="t-display">หนึ่งแพลตฟอร์ม<br/>ตั้งแต่ BIM ถึง ERP</h2>
+    </div>
+    <div class="road reveal" style="--d:.1s">
+      <div class="mile"><div class="mtag">M1</div><h4>IFC → BOQ</h4><p>ถอดปริมาณและบัญชีปริมาณงาน</p><span class="chk">✓ พร้อมใช้</span></div>
+      <div class="mile"><div class="mtag">M2</div><h4>ประเมินราคา</h4><p>คลังราคาและราคากลาง</p><span class="chk">✓ พร้อมใช้</span></div>
+      <div class="mile"><div class="mtag">M3</div><h4>คุมต้นทุน</h4><p>งบ ผูกพัน ต้นทุนจริง</p><span class="chk">✓ พร้อมใช้</span></div>
+      <div class="mile"><div class="mtag">M4</div><h4>จัดซื้อ</h4><p>RFQ ถึงจ่ายเงิน</p><span class="chk">✓ พร้อมใช้</span></div>
+      <div class="mile"><div class="mtag">M5</div><h4>ERP / คลังวัสดุ</h4><p>สต็อกและการเบิกจ่าย</p><span class="chk">✓ พร้อมใช้</span></div>
+      <div class="mile"><div class="mtag">M6</div><h4>Digital Twin</h4><p>ความคืบหน้าและ EVM</p><span class="chk">✓ พร้อมใช้</span></div>
+      <div class="mile"><div class="mtag">M7</div><h4>AI Agents</h4><p>ผู้ช่วยและเอเจนต์</p><span class="chk">✓ พร้อมใช้</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── FINAL CTA (dark) ───────────────────────── -->
+<section class="tile tile--dark">
+  <div class="inner center stack reveal" style="max-width:680px">
+    <h2 class="t-display">พร้อมเปลี่ยนโมเดล<br/>ให้เป็นต้นทุนที่คุมได้?</h2>
+    <p class="t-body muted-d">เริ่มจากอัปโหลด IFC ไฟล์แรกของคุณวันนี้</p>
+    <div class="btn-row" style="justify-content:center;margin-top:var(--s-lg)">
+      <a class="btn btn--primary" href="/">เริ่มใช้งานฟรี</a>
+      <a class="btn btn--ghost-d" href="/doc">อ่านคู่มือภาษาไทย</a>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── FOOTER ───────────────────────── -->
+<footer class="footer">
+  <div class="foot-grid">
+    <div class="foot-col">
+      <a class="brand" href="#top" style="color:var(--ink);margin-bottom:14px">
+        <svg class="mark" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="#0066cc" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M12 2v10l9-5M12 12v10M12 12 3 7" fill="none" stroke="#1d1d1f" stroke-width="1.2" stroke-linejoin="round" opacity=".6"/>
+        </svg>
+        boq<span style="color:var(--blue)">3D</span>
+      </a>
+      <p class="foot-about">แพลตฟอร์มก่อสร้างยุค AI — เปลี่ยนโมเดล BIM ให้เป็นปริมาณงาน ต้นทุน และการตัดสินใจ ตั้งแต่ถอดปริมาณจนถึง Digital Twin</p>
+    </div>
+    <div class="foot-col">
+      <h5>ผลิตภัณฑ์</h5>
+      <a href="#takeoff">ถอดปริมาณจาก IFC</a>
+      <a href="#boq">บัญชีปริมาณงาน</a>
+      <a href="#cost">ควบคุมต้นทุน</a>
+      <a href="#procurement">จัดซื้อ</a>
+      <a href="#twin">Digital Twin</a>
+    </div>
+    <div class="foot-col">
+      <h5>แหล่งข้อมูล</h5>
+      <a href="/doc">คู่มือผู้ใช้ (ไทย)</a>
+      <a href="#roadmap">โรดแมป</a>
+      <a href="#ai">ผู้ช่วย AI</a>
+      <a href="/">เข้าสู่ระบบ</a>
+    </div>
+    <div class="foot-col">
+      <h5>เริ่มต้น</h5>
+      <a href="/">ทดลองใช้ฟรี</a>
+      <a href="/">อัปโหลด IFC</a>
+      <a href="mailto:ai.studio.febcth@gmail.com">ติดต่อเรา</a>
+    </div>
+  </div>
+  <div class="foot-legal">
+    <span>© 2026 boq3D · Construction AI Platform</span>
+    <span>สร้างด้วยแนวคิด BIM · IFC · Quantity Takeoff · Digital Twin</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── Scroll reveal ── */
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, {threshold:.16, rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
+  /* ── Hero wireframe quantity callouts (fire after the building draws) ── */
+  var tags = document.querySelectorAll('.qtag');
+  if(reduce){ tags.forEach(function(t){ t.classList.add('show'); }); }
+  else {
+    var base = 1000;
+    tags.forEach(function(t,i){ setTimeout(function(){ t.classList.add('show'); }, base + i*220); });
+  }
+
+  /* ── Count-up stats ── */
+  function countUp(el){
+    var target = parseFloat(el.getAttribute('data-count')), dur = 1400, start = null;
+    if(reduce){ el.textContent = target; return; }
+    function step(ts){
+      if(!start) start = ts;
+      var p = Math.min((ts-start)/dur, 1);
+      var eased = 1 - Math.pow(1-p, 3);
+      el.textContent = Math.round(target*eased);
+      if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  var statIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ countUp(e.target); statIO.unobserve(e.target); }
+    });
+  }, {threshold:.6});
+  document.querySelectorAll('[data-count]').forEach(function(el){ statIO.observe(el); });
+
+  /* ── Animated S-curve draw ── */
+  var sc = document.getElementById('scurve');
+  if(sc){
+    var act = document.getElementById('actLine'),
+        baseL = document.getElementById('baseLine'),
+        dot = document.getElementById('actDot'),
+        area = document.getElementById('areaPath');
+    var L = act.getTotalLength(), Lb = baseL.getTotalLength();
+    if(!reduce){
+      act.style.strokeDasharray = L; act.style.strokeDashoffset = L;
+      baseL.style.strokeDasharray = Lb; baseL.style.strokeDashoffset = Lb;
+    }
+    var played = false;
+    var cIO = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting && !played){
+          played = true;
+          if(reduce){ area.style.opacity = 1; var pe=act.getPointAtLength(L); dot.setAttribute('cx',pe.x); dot.setAttribute('cy',pe.y); return; }
+          baseL.animate([{strokeDashoffset:Lb},{strokeDashoffset:0}],{duration:1100,easing:'ease',fill:'forwards'});
+          var t0=null, dur=1700;
+          function tick(ts){
+            if(!t0) t0=ts;
+            var p=Math.min((ts-t0)/dur,1), eased=1-Math.pow(1-p,3);
+            act.style.strokeDashoffset = L*(1-eased);
+            var pt=act.getPointAtLength(L*eased);
+            dot.setAttribute('cx',pt.x); dot.setAttribute('cy',pt.y);
+            area.style.opacity = eased;
+            if(p<1) requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+          cIO.unobserve(sc);
+        }
+      });
+    }, {threshold:.4});
+    cIO.observe(sc);
+  }
+
+  /* ── Subtle hero parallax on the wireframe ── */
+  var stage = document.getElementById('stage');
+  if(stage && !reduce){
+    var ticking=false;
+    window.addEventListener('scroll', function(){
+      if(ticking) return; ticking=true;
+      requestAnimationFrame(function(){
+        var y = window.scrollY;
+        if(y < 700){ stage.style.transform = 'translateY('+(y*0.06)+'px)'; }
+        ticking=false;
+      });
+    }, {passive:true});
+  }
+})();
+</script>
+</body>
+</html>

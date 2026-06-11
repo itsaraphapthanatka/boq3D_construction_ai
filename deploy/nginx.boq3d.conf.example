@@ -12,6 +12,25 @@ server {
     # Match the app's 500 MiB IFC upload limit (+ multipart headroom).
     client_max_body_size 550m;
 
+    # Friendly static pages served straight from the repo's frontend/public (no rebuild):
+    #   /product → product landing page   ·   /doc → Thai user manual
+    # Their images (frontend/public/manual-img/*) load via /manual-img/ below.
+    location = /product {
+        root /var/www/boq3d.twinveetech.com/html/boq3D_construction_ai/frontend/public;  # <-- edit path
+        try_files /product.html =404;
+        default_type text/html;
+    }
+    location = /doc {
+        root /var/www/boq3d.twinveetech.com/html/boq3D_construction_ai/frontend/public;  # <-- edit path
+        try_files /user-manual-th.html =404;
+        default_type text/html;
+    }
+    location /manual-img/ {
+        root /var/www/boq3d.twinveetech.com/html/boq3D_construction_ai/frontend/public;  # <-- edit path
+        expires 7d;
+        access_log off;
+    }
+
     location / {
         proxy_pass http://127.0.0.1:8080;    # = WEB_BIND:WEB_PORT from .env
         proxy_http_version 1.1;
