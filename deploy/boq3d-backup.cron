@@ -1,0 +1,7 @@
+# boq3d daily backup — db dump + ifc-storage tarball.
+# Install:  sudo cp deploy/boq3d-backup.cron /etc/cron.d/boq3d-backup && sudo chmod 644 /etc/cron.d/boq3d-backup
+# Logs:     /var/log/boq3d-backup.log
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+# m h dom mon dow user  command
+0 3 * * * root /var/www/boq3d.twinveetech.com/html/boq3D_construction_ai/deploy/backup.sh >> /var/log/boq3d-backup.log 2>&1
